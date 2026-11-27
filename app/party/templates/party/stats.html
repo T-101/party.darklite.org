@@ -9,6 +9,140 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"
             integrity="sha512-ElRFoEQdI5Ht6kZvyzXhYG9NqjtkmlkfYk0wr6wHxU9JEHakS7UJZNeml5ALk+8IKlU6jDgMabC3vkumRokgJA=="
             crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+
+    <script type="text/javascript">
+
+        document.addEventListener("DOMContentLoaded", ready)
+
+        function ready() {
+
+            const pageViews = document.querySelector("#pageViews"),
+                visitors = document.querySelector("#visitors"),
+                visits = document.querySelector("#visits"),
+                siteUsegeCard = document.querySelector("#siteUsageCard"),
+                umamiSiteUUID = document.querySelector('script[data-website-id]')?.dataset.websiteId
+
+            const configPartiesByCountries = {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: {{ countries_piechart.1|safe }},
+                        borderColor: 'rgba(0,0,0,0)',
+                        backgroundColor: [
+                            'rgb(21, 140, 186)',
+                            'rgb(12, 100, 140)'
+                        ],
+                        hoverOffset: 10
+                    }],
+                    labels: {{ countries_piechart.0|safe }},
+                },
+                options: {
+                    spacing: 0,
+                    responsive: true
+                }
+            }
+
+            const configTransportation = {
+                type: 'doughnut',
+                data: {
+                    datasets: [{
+                        data: {{ transportation_piechart.1|safe }},
+                        borderColor: 'rgba(0,0,0,0)',
+                        backgroundColor: [
+                            'rgb(21, 140, 186)',
+                            'rgb(12, 100, 140)'
+                        ],
+                        hoverOffset: 10
+                    }],
+                    labels: {{ transportation_piechart.0|safe }},
+                },
+                options: {
+                    spacing: 0,
+                    responsive: true
+                }
+            }
+
+            const configSiteUsage = {
+                type: 'line',
+                data: {
+                    datasets: [],
+                    labels: [],
+                },
+                options: {
+                    scales: {
+                        y: {
+                            ticks: {
+                                stepSize: 1
+                            }
+                        },
+                        x: {
+                            // Hide date labels
+                            display: false
+                        }
+                    },
+                    interaction: {
+                        mode: "index"
+                    },
+                    maintainAspectRatio: false
+                }
+            }
+
+            const chartPartiesByCountries = new Chart(
+                document.getElementById('chartPartiesByCountries'),
+                configPartiesByCountries
+            );
+
+            const chartTransportation = new Chart(
+                document.getElementById('chartTransportation'),
+                configTransportation
+            );
+
+            let chartSiteUsage
+
+            const drawSiteUsage = (data) => {
+                pageViews.innerText = data.alltime.results.pageviews.value
+                visitors.innerText = data.alltime.results.visitors.value
+                visits.innerText = data.alltime.results.visits.value
+                siteUsegeCard.classList.remove("d-none")
+                configSiteUsage.data.labels = data.month.results.map(e => e.date)
+                configSiteUsage.data.datasets = [
+                    {
+                        label: "Page Views",
+                        data: data.month.results.map(e => e.pageviews),
+                        borderColor: 'rgb(0, 140, 186)',
+                        backgroundColor: 'rgb(0, 140, 186)',
+                        cubicInterpolationMode: 'monotone',
+                        tension: 0.4
+                    },
+                    {
+                        label: "Visits",
+                        data: data.month.results.map(e => e.visits),
+                        borderColor: 'rgb(12, 80, 120)',
+                        backgroundColor: 'rgb(21, 128, 166)',
+                        cubicInterpolationMode: 'monotone',
+                        tension: 0.4
+                    }
+                ]
+
+                chartSiteUsage = new Chart(
+                    document.getElementById('chartSiteUsage'),
+                    configSiteUsage
+                );
+            }
+
+            fetch("https://u.didnot.win/stats_api", {
+                headers: {
+                    "DOMAIN-ID": umamiSiteUUID
+                }
+            })
+                .then(res => {
+                    if (res.status === 200) res.json().then(j => drawSiteUsage(j))
+                })
+
+        }
+
+    </script>
+
 {% endblock %}
 
 {% block content %}
@@ -229,134 +363,6 @@
         </div>
     </div>
 
-    <script type="text/javascript">
 
-        const pageViews = document.querySelector("#pageViews"),
-            visitors = document.querySelector("#visitors"),
-            visits = document.querySelector("#visits"),
-            siteUsegeCard = document.querySelector("#siteUsageCard")
-
-        const configPartiesByCountries = {
-            type: 'doughnut',
-            data: {
-                datasets: [{
-                    data: {{ countries_piechart.1|safe }},
-                    borderColor: 'rgba(0,0,0,0)',
-                    backgroundColor: [
-                        'rgb(21, 140, 186)',
-                        'rgb(12, 100, 140)'
-                    ],
-                    hoverOffset: 10
-                }],
-                labels: {{ countries_piechart.0|safe }},
-            },
-            options: {
-                spacing: 0,
-                responsive: true
-            }
-        }
-
-        const configTransportation = {
-            type: 'doughnut',
-            data: {
-                datasets: [{
-                    data: {{ transportation_piechart.1|safe }},
-                    borderColor: 'rgba(0,0,0,0)',
-                    backgroundColor: [
-                        'rgb(21, 140, 186)',
-                        'rgb(12, 100, 140)'
-                    ],
-                    hoverOffset: 10
-                }],
-                labels: {{ transportation_piechart.0|safe }},
-            },
-            options: {
-                spacing: 0,
-                responsive: true
-            }
-        }
-
-        const configSiteUsage = {
-            type: 'line',
-            data: {
-                datasets: [],
-                labels: [],
-            },
-            options: {
-                scales: {
-                    y: {
-                        ticks: {
-                            stepSize: 1
-                        }
-                    },
-                    x: {
-                        // Hide date labels
-                        display: false
-                    }
-                },
-                interaction: {
-                    mode: "index"
-                },
-                maintainAspectRatio: false
-            }
-        }
-
-        const chartPartiesByCountries = new Chart(
-            document.getElementById('chartPartiesByCountries'),
-            configPartiesByCountries
-        );
-
-        const chartTransportation = new Chart(
-            document.getElementById('chartTransportation'),
-            configTransportation
-        );
-
-        let chartSiteUsage
-
-        const drawSiteUsage = (data) => {
-            pageViews.innerText = data.alltime.results.pageviews.value
-            visitors.innerText = data.alltime.results.visitors.value
-            visits.innerText = data.alltime.results.visits.value
-            siteUsegeCard.classList.remove("d-none")
-            configSiteUsage.data.labels = data.month.results.map(e => e.date)
-            configSiteUsage.data.datasets = [
-                {
-                    label: "Page Views",
-                    data: data.month.results.map(e => e.pageviews),
-                    borderColor: 'rgb(0, 140, 186)',
-                    backgroundColor: 'rgb(0, 140, 186)',
-                    cubicInterpolationMode: 'monotone',
-                    tension: 0.4
-                },
-                {
-                    label: "Visitors",
-                    data: data.month.results.map(e => e.visitors),
-                    borderColor: 'rgb(12, 100, 140)',
-                    backgroundColor: 'rgb(21, 140, 186)',
-                    cubicInterpolationMode: 'monotone',
-                    tension: 0.4
-                },
-                {
-                    label: "Visits",
-                    data: data.month.results.map(e => e.visits),
-                    borderColor: 'rgb(12, 80, 120)',
-                    backgroundColor: 'rgb(21, 128, 166)',
-                    cubicInterpolationMode: 'monotone',
-                    tension: 0.4
-                }
-            ]
-
-            chartSiteUsage = new Chart(
-                document.getElementById('chartSiteUsage'),
-                configSiteUsage
-            );
-        }
-
-        fetch("https://p.didnot.win/stats_api")
-            .then(res => {
-                if (res.status === 200) res.json().then(j => drawSiteUsage(j))
-            })
-
-    </script>
 
 {% endblock %}

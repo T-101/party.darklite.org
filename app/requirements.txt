@@ -9,7 +9,7 @@ django-environ==0.12.0
 djangorestframework==3.17.2
 django-extensions==4.1.0
 django-object-actions==5.0.0
-django-simple-plausible==0.0.5
+django-analytics-tags==0.1.0
 django-tempus-dominus==5.1.2.17
 drf-spectacular==0.28.0
 ipython==9.3.0

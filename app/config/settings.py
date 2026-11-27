@@ -70,7 +70,7 @@ INSTALLED_APPS = [
     'crispy_forms',
     'crispy_bootstrap5',
     'tempus_dominus',
-    'django_simple_plausible',
+    'django_analytics_tags',
     'drf_spectacular',
     # Our apps
     'authentication',
@@ -256,5 +256,8 @@ SCENEID_RETURN_BASE_URL = env('SCENEID_RETURN_BASE_URL')
 
 FAIL2BAN_JAILS = env.list("FAIL2BAN_JAILS", default=[])
 
-PLAUSIBLE_SITES = env.str("PLAUSIBLE_SITES", None)
-PLAUSIBLE_SCRIPT_URL = env.str("PLAUSIBLE_SCRIPT_URL", None)
+ANALYTICS = {
+    "PROVIDER": env.str("ANALYTICS_PROVIDER", ""),
+    "DOMAIN_ID": env.str("ANALYTICS_DOMAIN_ID", ""),
+    "SCRIPT_URL": env.str("ANALYTICS_SCRIPT_URL", ""),
+}
